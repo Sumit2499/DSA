@@ -1,0 +1,209 @@
+PREFIX SUM — INTERVIEW CHEAT SHEET
+
+15-point quick revision guide • Java / LeetCode
+
+1. What is Prefix Sum?
+A prefix sum stores the cumulative sum up to each position. It lets us answer range-sum questions without repeatedly adding the same elements.
+
+2. Basic Formula
+prefix[i + 1] = prefix[i] + arr[i]. Start with prefix[0] = 0.
+
+3. Range Sum Formula
+sum(L, R) = prefix[R + 1] - prefix[L]. This gives an O(1) range query after O(n) preprocessing.
+
+4. Why Prefix Sum Works
+For a subarray L..R: subarraySum = currentPrefix - previousPrefix. The middle part cancels out.
+
+5. Count Subarrays With Sum K
+Need previousPrefix = currentPrefix - K. Store prefixSum → frequency in a HashMap.
+
+6. Counting Initialization
+Use map.put(0, 1). It represents the empty prefix before the array and correctly counts subarrays starting at index 0.
+
+7. Longest Subarray With Sum K
+Store prefixSum → earliest index. If the same prefix appears again, length = currentIndex - earliestIndex.
+
+8. Longest Initialization
+Use map.put(0, -1). Index -1 represents the position immediately before the array.
+
+9. Never Overwrite Earliest Index
+For the longest-subarray problem, keep the first index of each prefix. Earlier index = larger possible subarray.
+
+10. Sum Divisible by K
+If two prefix sums have the same remainder when divided by K, their difference is divisible by K. Store remainder → frequency.
+
+11. Negative Remainders in Java
+Normalize with ((prefix % k) + k) % k so the remainder becomes 0..k-1.
+
+12. Equal 0s and 1s
+Convert 0 → -1 and 1 → +1. Equal numbers then produce sum 0, so the problem becomes a prefix-sum problem.
+
+13. Frequency vs Index
+COUNT → frequency map. LONGEST → earliest-index map. This is one of the most important distinctions.
+
+14. When to Recognize Prefix Sum
+Think Prefix Sum when you see: contiguous subarray + exact sum, count/longest, negative numbers, divisible by K, or balance/equal-frequency conditions.
+
+15. Prefix Sum vs Sliding Window
+Sliding Window is natural when the window can expand/shrink predictably (often positive numbers). Prefix Sum + HashMap is especially useful for exact-sum problems with negative numbers.
+
+Core Java Templates
+
+COUNT — Subarrays With Sum K
+
+Map<Integer, Integer> map = new HashMap<>();
+map.put(0, 1);
+int prefix = 0, count = 0;
+
+for (int x : arr) {
+    prefix += x;
+    int needed = prefix - k;
+    count += map.getOrDefault(needed, 0);
+    map.put(prefix, map.getOrDefault(prefix, 0) + 1);
+}
+
+LONGEST — Subarray With Sum K
+
+Map<Integer, Integer> map = new HashMap<>();
+map.put(0, -1);
+int prefix = 0, maxLen = 0;
+
+for (int i = 0; i < arr.length; i++) {
+    prefix += arr[i];
+
+    if (map.containsKey(prefix - k))
+        maxLen = Math.max(maxLen, i - map.get(prefix - k));
+
+    if (!map.containsKey(prefix))
+        map.put(prefix, i);
+}
+
+Final Interview Recognition Checklist
+
+☐ Is it asking about a CONTIGUOUS subarray?
+
+☐ Is there a SUM / exact target / divisible condition?
+
+☐ Does the question ask COUNT, LONGEST, or EXISTENCE?
+
+☐ Can the condition be written as currentPrefix − previousPrefix?
+
+☐ If counting → frequency map; if longest → earliest index.
+
+
+
+
+
+
+
+PREFIX SUM — INTERVIEW QUESTION LIST
+
+15 high-value questions • Easy → Medium • Java / LeetCode
+
+A. MUST-DO PREFIX SUM QUESTIONS
+
+1. Subarray Sum Equals K — LeetCode 560  ★★★★★
+Count subarrays with exact sum K
+Pattern: Prefix Sum + HashMap frequency
+
+2. Contiguous Array — LeetCode 525  ★★★★★
+Longest subarray with equal 0s and 1s
+Pattern: 0→-1, 1→+1 + earliest index
+
+3. Subarray Sums Divisible by K — LeetCode 974  ★★★★★
+Count subarrays whose sum is divisible by K
+Pattern: Prefix remainder + frequency
+
+4. Maximum Size Subarray Sum Equals k — LeetCode 325  ★★★★★
+Find longest subarray with sum K
+Pattern: Prefix Sum + earliest index
+
+5. Continuous Subarray Sum — LeetCode 523  ★★★★★
+Find whether a subarray sum is a multiple of K
+Pattern: Prefix remainder + earliest index
+
+B. IMPORTANT RANGE / PREFIX-SUM QUESTIONS
+
+6. Range Sum Query – Immutable — LeetCode 303
+Answer many range-sum queries efficiently
+Pattern: Basic Prefix Sum
+
+7. Range Sum Query 2D – Immutable — LeetCode 304
+2D matrix range-sum queries
+Pattern: 2D Prefix Sum
+
+8. Find Pivot Index — LeetCode 724
+Find index where left sum = right sum
+Pattern: Total Sum + Prefix Sum
+
+9. Product of Array Except Self — LeetCode 238
+Compute left/right contributions without division
+Pattern: Prefix/Suffix products
+
+10. Running Sum of 1d Array — LeetCode 1480
+Build cumulative sums
+Pattern: Basic Prefix Sum
+
+C. ADVANCED / VARIATIONS TO KNOW
+
+11. Count Number of Nice Subarrays — LeetCode 1248
+Count subarrays containing exactly K odd numbers
+Pattern: Prefix count / transform odd→1, even→0 + frequency
+
+12. Binary Subarrays With Sum — LeetCode 930
+Count binary subarrays with sum Goal
+Pattern: Prefix Sum + frequency
+
+13. Number of Ways to Split Array — LeetCode 2270
+Count valid split positions using left/right sums
+Pattern: Prefix Sum
+
+14. Path Sum III — LeetCode 437
+Count tree paths with target sum
+Pattern: Prefix Sum + HashMap on DFS
+
+15. Subarray Product Less Than K — LeetCode 713
+Count subarrays satisfying product condition
+Pattern: Sliding Window — important contrast
+
+How to Practice These 15
+
+First solve #1–#5. These cover the core HashMap Prefix Sum patterns.
+
+Then solve #6–#10 for basic range/prefix applications.
+
+Finally solve #11–#15 to learn variations and pattern recognition.
+
+If you can recognize and solve #1–#5 without help, your Prefix Sum foundation is strong enough to move toward Kadane / advanced subarrays.
+
+Quick Pattern Map
+
+• Exact sum + COUNT → Prefix Sum + frequency
+
+• Exact sum + LONGEST → Prefix Sum + earliest index
+
+• Divisible by K → Prefix remainder + frequency/index
+
+• Equal counts → transform categories to +1 / -1
+
+• Many range queries → Prefix Sum
+
+• Product / positive-number condition → often Sliding Window, not Prefix Sum
+
+
+⭐ TOP INTERVIEW QUESTIONS TO PRIORITIZE
+
+If you have limited time, focus on these first:
+
+1. LC 560 — Subarray Sum Equals K
+
+2. LC 525 — Contiguous Array
+
+3. LC 974 — Subarray Sums Divisible by K
+
+4. LC 523 — Continuous Subarray Sum
+
+5. LC 325 — Maximum Size Subarray Sum Equals k
+
+
+Note: “Most asked” varies by company and interview level. This list is a practical high-frequency set of Prefix Sum patterns rather than a guaranteed ranking.

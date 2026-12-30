@@ -1,0 +1,421 @@
+BINARY SEARCH — JAVA INTERVIEW CHEAT SHEET
+===============================================
+
+1. WHEN TO THINK OF BINARY SEARCH
+---------------------------------
+Think Binary Search when:
+
+- Array is sorted.
+- Need first/last occurrence or a boundary.
+- Need minimum/maximum satisfying a condition.
+- Answer has a monotonic YES/NO feasibility property.
+- You can safely eliminate about half the candidates each step.
+
+Important:
+Binary Search does NOT always require a globally sorted array.
+Some problems only need a directional or monotonic property.
+
+--------------------------------------------------
+
+2. EXACT TARGET — LC704
+-----------------------
+
+Template:
+
+int left = 0;
+int right = nums.length - 1;
+
+while (left <= right) {
+    int mid = left + (right - left) / 2;
+
+    if (nums[mid] == target) {
+        return mid;
+    } else if (nums[mid] < target) {
+        left = mid + 1;
+    } else {
+        right = mid - 1;
+    }
+}
+
+return -1;
+
+Use when:
+You need to find one exact value in a sorted array.
+
+--------------------------------------------------
+
+3. THE MOST IMPORTANT RULE
+--------------------------
+
+Ask:
+
+"Can mid STILL be the answer?"
+
+If NO:
+    Discard mid.
+    Use mid + 1 or mid - 1.
+
+If YES:
+    Keep mid.
+    Use left = mid or right = mid.
+
+This rule explains most Binary Search pointer movements.
+
+--------------------------------------------------
+
+4. FIRST / LAST OCCURRENCE — LC34
+---------------------------------
+
+FIRST occurrence:
+
+if (nums[mid] == target) {
+    answer = mid;
+    right = mid - 1;
+}
+
+Keep searching LEFT after finding target.
+
+LAST occurrence:
+
+if (nums[mid] == target) {
+    answer = mid;
+    left = mid + 1;
+}
+
+Keep searching RIGHT after finding target.
+
+Typical idea:
+Save answer + continue searching.
+
+--------------------------------------------------
+
+5. ROTATED SORTED ARRAY — LC33
+-------------------------------
+
+Recognition:
+
+1. Find which half is sorted.
+2. Check whether target lies inside that sorted half.
+3. Keep that half or discard it.
+
+Core:
+
+if (nums[left] <= nums[mid]) {
+    // Left half is sorted
+
+    if (nums[left] <= target && target < nums[mid]) {
+        right = mid - 1;
+    } else {
+        left = mid + 1;
+    }
+
+} else {
+    // Right half is sorted
+
+    if (nums[mid] < target && target <= nums[right]) {
+        left = mid + 1;
+    } else {
+        right = mid - 1;
+    }
+}
+
+--------------------------------------------------
+
+6. FIND MINIMUM IN ROTATED ARRAY — LC153
+----------------------------------------
+
+Template:
+
+int left = 0;
+int right = nums.length - 1;
+
+while (left < right) {
+
+    int mid = left + (right - left) / 2;
+
+    if (nums[mid] > nums[right]) {
+        left = mid + 1;
+    } else {
+        right = mid;
+    }
+}
+
+return nums[left];
+
+Important:
+
+right = mid
+NOT
+right = mid - 1
+
+Why?
+
+Because mid might itself be the minimum.
+
+Rule:
+If mid CAN be the answer -> keep mid.
+
+--------------------------------------------------
+
+7. BINARY SEARCH ON ANSWER
+--------------------------
+
+Use when:
+
+- The answer lies inside a numeric range.
+- You can test whether a candidate answer is feasible.
+- Feasibility is monotonic.
+
+Generic template:
+
+int left = smallestPossible;
+int right = largestPossible;
+
+while (left < right) {
+
+    int mid = left + (right - left) / 2;
+
+    if (mid is NOT feasible) {
+        left = mid + 1;
+    } else {
+        right = mid;
+    }
+}
+
+return left;
+
+Examples from your track:
+
+LC875 — Koko Eating Bananas
+Search speed:
+1 ... max pile
+
+If hours > h:
+    speed too slow
+    go RIGHT
+
+Otherwise:
+    speed is sufficient
+    keep LEFT / mid
+
+
+LC1011 — Capacity To Ship Packages
+Search capacity:
+max weight ... total weight
+
+If required days > allowed days:
+    capacity too small
+    go RIGHT
+
+Otherwise:
+    capacity works
+    keep LEFT / mid
+
+--------------------------------------------------
+
+8. DIRECTIONAL / PEAK SEARCH — LC162
+------------------------------------
+
+The array does NOT need to be globally sorted.
+
+Template:
+
+while (left < right) {
+
+    int mid = left + (right - left) / 2;
+
+    if (nums[mid] < nums[mid + 1]) {
+        left = mid + 1;
+    } else {
+        right = mid;
+    }
+}
+
+return left;
+
+Recognition:
+
+nums[mid] < nums[mid + 1]
+    -> uphill
+    -> peak is somewhere RIGHT
+
+nums[mid] >= nums[mid + 1]
+    -> downhill
+    -> peak can be MID or LEFT
+
+--------------------------------------------------
+
+9. KTH MISSING POSITIVE — LC1539
+--------------------------------
+
+Key formula:
+
+missing before arr[i]
+    = arr[i] - (i + 1)
+
+Example:
+
+arr = [2, 3, 4, 7, 11]
+
+index:      0  1  2  3  4
+arr:        2  3  4  7 11
+missing:    1  1  1  3  6
+
+For k = 5:
+
+Find the FIRST position where:
+
+missing >= k
+
+Template:
+
+int left = 0;
+int right = arr.length;
+
+while (left < right) {
+
+    int mid = left + (right - left) / 2;
+
+    int missing = arr[mid] - (mid + 1);
+
+    if (missing < k) {
+        left = mid + 1;
+    } else {
+        right = mid;
+    }
+}
+
+return left + k;
+
+Why right = arr.length?
+
+Because the kth missing number can be AFTER the last array element.
+
+--------------------------------------------------
+
+10. LOOP CONDITION CHEAT SHEET
+------------------------------
+
+Exact target:
+    while (left <= right)
+
+First / Last occurrence:
+    Often while (left <= right)
+    Save answer and continue searching.
+
+Minimum / First valid:
+    while (left < right)
+
+Binary Search on Answer:
+    while (left < right)
+
+Important:
+Do NOT memorize that every Binary Search uses the same loop.
+Choose the loop based on what you are searching for.
+
+--------------------------------------------------
+
+11. MID FORMULA
+---------------
+
+Use:
+
+int mid = left + (right - left) / 2;
+
+Avoid:
+
+int mid = (left + right) / 2;
+
+The first version avoids integer overflow for very large indexes.
+
+--------------------------------------------------
+
+12. COMMON MISTAKES
+-------------------
+
+1. Moving the pointer in the wrong direction.
+
+2. Using mid - 1 when mid might still be the answer.
+
+3. Forgetting that answer-space problems can have an answer
+   outside the original array.
+
+4. Confusing:
+       find ANY valid answer
+   with:
+       find FIRST/LAST valid answer.
+
+5. Assuming Binary Search always needs a globally sorted array.
+
+6. Forgetting to define the search space before writing code.
+
+7. Using the wrong loop condition.
+
+--------------------------------------------------
+
+13. 20-SECOND RECOGNITION CHECKLIST
+-----------------------------------
+
+Before coding, ask:
+
+1. Is the data sorted or partially ordered?
+
+2. Is there a monotonic property?
+
+3. Can I eliminate half the candidates?
+
+4. What am I searching for?
+   - Exact index?
+   - First occurrence?
+   - Last occurrence?
+   - Minimum?
+   - Maximum?
+   - Answer value?
+
+5. Can mid still be the answer?
+
+6. If yes:
+       KEEP mid
+
+7. If no:
+       DISCARD mid
+
+8. What invariant remains true after every iteration?
+
+--------------------------------------------------
+
+14. YOUR CURRENT BINARY SEARCH TRACK
+------------------------------------
+
+LC704  - Binary Search
+LC34   - Find First and Last Position
+LC33   - Search in Rotated Sorted Array
+LC153  - Find Minimum in Rotated Sorted Array
+LC875  - Koko Eating Bananas
+LC1011 - Capacity To Ship Packages Within D Days
+LC162  - Find Peak Element
+LC1539 - Kth Missing Positive Number
+
+LC74 Search a 2D Matrix:
+Deferred until you learn 2D arrays/matrices.
+
+==================================================
+MOST IMPORTANT MEMORY LINE
+==================================================
+
+BINARY SEARCH IS NOT JUST:
+
+    "Array is sorted."
+
+Think:
+
+    "Can I safely eliminate half?"
+
+Then ask:
+
+    "Can mid still be the answer?"
+
+If YES -> KEEP mid.
+If NO  -> DISCARD mid.
+
+=================================================

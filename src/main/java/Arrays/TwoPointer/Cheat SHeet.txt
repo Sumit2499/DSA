@@ -1,0 +1,260 @@
+TWO POINTER CHEAT SHEET
+========================
+
+PATTERN: LEFT MAINTAINS, RIGHT SCANS
+
+Core idea:
+RIGHT scans the array from left to right.
+LEFT maintains a useful position, candidate, or piece of information.
+
+MENTAL RULE:
+    RIGHT = "What am I looking at now?"
+    LEFT  = "What useful position/information am I maintaining?"
+
+GENERAL TEMPLATE
+----------------
+
+int left = 0;
+
+for (int right = 0; right < arr.length; right++) {
+
+    // RIGHT scans arr[right]
+
+    if (condition) {
+
+        // use LEFT + RIGHT
+        // calculate / store / swap / update answer
+
+        // move/update LEFT according to its meaning
+        left++;
+    }
+}
+
+
+HOW TO IDENTIFY THIS PATTERN
+----------------------------
+
+Ask these 3 questions:
+
+1. Can I scan the array from left to right?
+   -> If yes, RIGHT can be the scanner.
+
+2. While scanning, do I need to remember a useful
+   position/candidate/information?
+   -> If yes, LEFT can maintain it.
+
+3. When RIGHT finds something useful, can I use/update
+   LEFT instead of starting over?
+   -> If yes, this pattern is likely applicable.
+
+
+HOW TO DECIDE WHAT LEFT POINTS TO
+----------------------------------
+
+A) LEFT = NEXT POSITION
+   Used when RIGHT finds a valid/useful element
+   and we need to place it somewhere.
+
+   Example: Move Zeroes
+
+       [0, 1, 0, 3, 12]
+          L
+               R
+
+   RIGHT scans.
+   LEFT = where the next non-zero element should go.
+
+   if (arr[right] != 0) {
+       arr[left] = arr[right];
+       left++;
+   }
+
+
+B) LEFT = LAST VALID / UNIQUE POSITION
+   Used when RIGHT searches for a new valid/unique element.
+
+   Example: Remove Duplicates from Sorted Array
+
+       [1, 1, 2, 2, 3]
+          L        R
+
+   RIGHT searches.
+   LEFT = position where the next unique element should go.
+
+   if (nums[right] != nums[left - 1]) {
+       nums[left] = nums[right];
+       left++;
+   }
+
+
+C) LEFT = BEST CANDIDATE SO FAR
+   Used when RIGHT scans future values and LEFT remembers
+   the best previous candidate.
+
+   Example: Best Time to Buy and Sell Stock
+
+       [7, 1, 5, 3, 6, 4]
+          L        R
+
+   LEFT = cheapest buying position found so far.
+   RIGHT = current selling day.
+
+   if (prices[right] < prices[left]) {
+       left = right;
+   } else {
+       maxProfit = Math.max(
+           maxProfit,
+           prices[right] - prices[left]
+       );
+   }
+
+   IMPORTANT:
+   LEFT does NOT always do left++.
+   LEFT moves according to what LEFT represents.
+
+
+THE MOST IMPORTANT RULE
+-----------------------
+
+DO NOT MEMORIZE:
+    "LEFT always increments."
+
+MEMORIZE:
+    "LEFT represents something useful.
+     RIGHT scans and tells me whether that useful
+     thing needs to change."
+
+
+POINTER MOVEMENT
+----------------
+
+RIGHT:
+    Usually moves automatically:
+
+    for (int right = 0; right < n; right++)
+
+LEFT:
+    Move/update LEFT only when its meaning requires it.
+
+Examples:
+
+    left++;       -> move to next position
+    left = right; -> RIGHT found a better candidate
+    left++;       -> shrink/advance a valid region
+
+
+COMMON QUESTIONS USING THIS IDEA
+--------------------------------
+
+1. Move Zeroes
+   LEFT = next position for non-zero
+   RIGHT = scanner
+
+2. Remove Duplicates from Sorted Array
+   LEFT = next unique position
+   RIGHT = scanner
+
+3. Remove Element
+   LEFT = next position for valid element
+   RIGHT = scanner
+
+4. Best Time to Buy and Sell Stock
+   LEFT = best/cheapest buying position
+   RIGHT = scanner/current selling day
+
+5. Move/partition elements based on a condition
+   LEFT = placement position
+   RIGHT = scanner
+
+
+DO NOT CONFUSE WITH THE OTHER TWO-POINTER PATTERN
+--------------------------------------------------
+
+If pointers start at opposite ends:
+
+    LEFT ->              <- RIGHT
+    [.........................]
+
+    while (left < right) {
+        ...
+    }
+
+This is a DIFFERENT two-pointer pattern.
+
+Common examples:
+    - Two Sum II
+    - Container With Most Water
+    - Palindrome
+    - Some sorted-array pair problems
+
+For those questions, BOTH pointers actively search/move.
+
+Your pattern is:
+
+    LEFT ->
+    RIGHT -> -> -> -> ->
+
+Think:
+    LEFT = maintains
+    RIGHT = scans
+
+
+QUICK DECISION FLOW
+-------------------
+
+When you see an array/string question:
+
+    STEP 1:
+    Can RIGHT scan everything?
+            |
+            YES
+            |
+    STEP 2:
+    Do I need to maintain a useful position/candidate?
+            |
+            YES
+            |
+    STEP 3:
+    What exactly does LEFT represent?
+            |
+            +--> next placement position
+            |
+            +--> last valid/unique position
+            |
+            +--> best candidate so far
+            |
+    STEP 4:
+    What condition does RIGHT check?
+            |
+    STEP 5:
+    When condition is met, how should LEFT change?
+            |
+    STEP 6:
+    Calculate/update the answer if needed.
+
+
+ONE-LINE MEMORY TRICK
+---------------------
+
+RIGHT EXPLORES.
+LEFT MAINTAINS.
+
+Or:
+
+"RIGHT asks: What did I find?
+ LEFT asks: Where/what is my useful state?"
+
+
+IMPORTANT
+---------
+
+Two pointers are NOT one single algorithm.
+
+Think of them as patterns:
+
+1. LEFT maintains + RIGHT scans
+2. Sliding window: RIGHT expands + LEFT shrinks
+3. Opposite ends: LEFT and RIGHT search toward each other
+
+For Easy/Medium array questions, learn to identify which
+pattern the problem is asking for before writing code.
